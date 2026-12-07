@@ -95,12 +95,18 @@ The plugin registers dedicated permissions that integrate seamlessly into Kimai'
 | `edit_planner` | Edit own planned activities | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `delete_planner` | Delete own planned activities | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `view_other_planner` | View the members of the teams you lead in the weekly planner | `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
-| `view_all_planner` | View everyone's plans, read-only: planning for others still needs `edit_other_planner` and leading their team (or `view_all_data`) | `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
+| `view_all_planner` | View everyone's plans, read-only: planning for others still needs `edit_other_planner` and leading their team (or `view_all_data`). Shows everyone's customers, projects, notes, working hours and time off, see [What seeing someone's planning shows](#what-seeing-someones-planning-shows) | `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `manage_reservations_planner` | Manage the reserved time list (*Administration > Reserved time*) | `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `edit_other_planner` | Create, edit, and delete activities for other users | `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `calendar_feed_planner` | Subscribe to your own planning as a calendar feed, together with `view_planner` (see [Calendar feed](#calendar-feed)) | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 
 Permissions can be customized anytime via the Kimai UI under **System > Role permissions**.
+
+### What seeing someone's planning shows
+
+Whoever can see a person in the planner sees all of their planning as it is, in the grid and in the planner API: the customer, project or reserved time of each planning, its note, and the person's capacity row, which comes from their working time contract, their time off and their public holidays. The planner does not check whether the viewer may access each customer or project in Kimai; that is checked only when a planning is created or changed.
+
+With `view_other_planner` this reaches the members of the teams you lead. With `view_all_planner` it reaches everyone: granted to `ROLE_USER`, every user sees the names of customers and projects they cannot open in Kimai, every planning note, and everyone's working hours and time off. That is intended, the shared overview a team planner such as Forecast gives, so grant it where your organisation is comfortable with that openness.
 
 ---
 

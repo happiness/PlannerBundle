@@ -335,8 +335,10 @@
                                                         {% set activityHours = activity.wholeDay ? 'planner.whole_day'|trans : activity.hoursPerDay ~ 'h' %}
                                                         {# days off the bar crosses take no hours, so they are striped and the tooltip says so #}
                                                         {% set uncountedDays = row.getUncountedDays(activity, date, segment.span) %}
-                                                        <a href="{{ path('planner_activity_edit', {'id': activity.id, 'date': date|date('Y-m-d')}) }}"
-                                                           class="planner-activity position-relative z-2 d-flex justify-content-between align-items-center px-2 py-1 rounded text-decoration-none modal-ajax-form shadow-sm{% if not loop.first %} mt-1{% endif %}{% if canMove %} planner-movable{% endif %}{% if activity.timeOff %} planner-activity-off{% endif %}{% if activity.tentative %} planner-tentative{% endif %}"
+                                                        {# a planning you may not change opens no dialog: the edit route would refuse it, and the tooltip already says everything #}
+                                                        {% set barTag = canMove ? 'a' : 'div' %}
+                                                        <{{ barTag }} {% if canMove %}href="{{ path('planner_activity_edit', {'id': activity.id, 'date': date|date('Y-m-d')}) }}"{% else %}tabindex="0"{% endif %}
+                                                           class="planner-activity position-relative z-2 d-flex justify-content-between align-items-center px-2 py-1 rounded text-decoration-none{% if canMove %} modal-ajax-form{% else %} planner-readonly{% endif %} shadow-sm{% if not loop.first %} mt-1{% endif %}{% if canMove %} planner-movable{% endif %}{% if activity.timeOff %} planner-activity-off{% endif %}{% if activity.tentative %} planner-tentative{% endif %}"
                                                            {% if not activity.timeOff %}style="background-color: {{ activity.colorSafe }}; color: {{ activity.colorSafe|font_contrast }};"{% endif %}
                                                            {% if canMove %}data-planner-move-url="{{ path('planner_activity_move', {'id': activity.id}) }}" data-planner-begin="{{ activity.begin|date('Y-m-d') }}" data-planner-end="{{ activity.end|date('Y-m-d') }}"{% if activity.daysCount > 1 %} data-planner-split-url="{{ path('planner_activity_split', {'id': activity.id}) }}"{% endif %}{% if joinable is not null %} data-planner-join-url="{{ path('planner_activity_join', {'id': activity.id, 'other': joinable.id}) }}" data-planner-join-day="{{ joinable.begin|date('Y-m-d') }}"{% endif %}{% endif %}
                                                            title="{% if activity.tentative %}{{ 'planner.tentative'|trans }}: {% endif %}{{ activity.timeOff ? 'planner.time_off'|trans : activity.name }} ({{ activityHours }}){% if uncountedDays is not empty %}, {{ 'planner.days_off_not_counted'|trans }}{% endif %}{% if activity.hasComment %}: {{ activity.comment|u.truncate(1024, '...') }}{% endif %}">
@@ -346,7 +348,7 @@
                                                             <span class="text-truncate small">{{ activityHours }}{% if activity.daysCount > 1 and not activity.wholeDay %}/d{% set bookingHours = row.getBookingHours(activity) %}{% if bookingHours is not null %} &middot; {{ bookingHours }}h{% endif %}{% endif %}</span>
                                                             {% if activity.hasComment %}<span class="position-relative flex-shrink-0 ms-1">{{ icon('comment') }}</span>{% endif %}
                                                             {% if canMove and activity.end|date('Y-m-d') == segmentEnd|date('Y-m-d') %}<span class="planner-handle planner-handle-end" data-planner-handle="end"></span>{% endif %}
-                                                        </a>
+                                                        </{{ barTag }}>
                                                     {% endfor %}
                                                 </td>
                                             {% endfor %}
@@ -487,6 +489,9 @@
         }
         .planner-activity.planner-movable {
             cursor: grab;
+        }
+        .planner-activity.planner-readonly {
+            cursor: default;
         }
         /* a day off inside a bar: it takes no hours, so the bar is striped and lighter there */
         .planner-day-uncounted {
