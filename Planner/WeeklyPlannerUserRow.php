@@ -35,6 +35,25 @@ final class WeeklyPlannerUserRow
         return $this->user;
     }
 
+    /**
+     * @var array<int, float> the hours of a whole multi-day booking, by spl_object_id() of the activity
+     */
+    private array $bookingHours = [];
+
+    public function setBookingHours(PlannedActivity $activity, float $hours): void
+    {
+        $this->bookingHours[spl_object_id($activity)] = $hours;
+    }
+
+    /**
+     * The hours of the whole booking, also beyond the shown weeks, or null for a booking of one day, time off and
+     * anything the service did not total.
+     */
+    public function getBookingHours(PlannedActivity $activity): ?float
+    {
+        return $this->bookingHours[spl_object_id($activity)] ?? null;
+    }
+
     public function addDay(WeeklyPlannerDay $day): void
     {
         $this->days[$day->getDate()->format('Y-m-d')] = $day;
@@ -43,6 +62,26 @@ final class WeeklyPlannerUserRow
     public function getDay(\DateTimeInterface $date): ?WeeklyPlannerDay
     {
         return $this->days[$date->format('Y-m-d')] ?? null;
+    }
+
+    /**
+     * The days of a bar that do not count for the activity: days off it crosses (see WeeklyPlannerDay::counts()), as
+     * positions from \$from, so the grid can mark them inside a bar that spans several days.
+     *
+     * @return array<int> zero-based positions within \$span days from \$from
+     */
+    public function getUncountedDays(PlannedActivity $activity, \DateTimeInterface $from, int $span): array
+    {
+        $start = \DateTimeImmutable::createFromInterface($from);
+        $uncounted = [];
+        for ($i = 0; $i < $span; ++$i) {
+            $day = $this->getDay($start->modify(\sprintf('+%d day', $i)));
+            if ($day !== null && !$day->counts($activity)) {
+                $uncounted[] = $i;
+            }
+        }
+
+        return $uncounted;
     }
 
     /**
@@ -165,6 +204,23 @@ final class WeeklyPlannerUserRow
         }
 
         return $total;
+    }
+
+    /**
+     * The tentative hours from the given day on, the same span getFreeHours() counts, so the two can be shown together.
+     */
+    public function getUpcomingTentativeHours(?\DateTimeInterface $today = null): float
+    {
+        $from = ($today ?? new \DateTimeImmutable('today'))->format('Y-m-d');
+
+        $total = 0.0;
+        foreach ($this->days as $date => $day) {
+            if ($date >= $from) {
+                $total += $day->getTentativeHours();
+            }
+        }
+
+        return round($total, 2);
     }
 
     public function getTotalActualHours(): float
