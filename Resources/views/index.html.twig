@@ -293,9 +293,9 @@
                                     {% for group in groups %}
                                         {# an archived reservation keeps its row and keeps counting, but offers nothing new #}
                                         {% set offersReservation = group.reservation is not null and not group.reservation.archived and canPlanReservations %}
-                                        {# reserved time you may not plan offers no new planning at all, rather than project work in its row #}
-                                        {% set offersPlanning = group.reservation is null or canPlanReservations %}
-                                        <tr class="planner-row planner-row-details is-collapsed" data-user-id="{{ row.user.id }}"{% if group.timeOff %} data-planner-off="1"{% endif %}{% if offersReservation %} data-reservation-id="{{ group.reservation.id }}"{% endif %}{% if group.customer %} data-customer-id="{{ group.customer.id }}"{% endif %}{% if group.project %} data-project-id="{{ group.project.id }}"{% endif %}>
+                                        {# a reservation row that offers nothing (archived, or reserved time you may not plan) offers no new planning at all, rather than project work in its row #}
+                                        {% set offersPlanning = group.reservation is null or offersReservation %}
+                                        <tr class="planner-row planner-row-details is-collapsed" data-user-id="{{ row.user.id }}"{% if group.timeOff %} data-planner-off="1"{% endif %}{% if offersReservation %} data-reservation-id="{{ group.reservation.id }}"{% elseif not offersPlanning %} data-planner-no-drop{% endif %}{% if group.customer %} data-customer-id="{{ group.customer.id }}"{% endif %}{% if group.project %} data-project-id="{{ group.project.id }}"{% endif %}>
                                             <td class="planner-group-cell p-1 border-top-0" colspan="2">
                                                 {% set groupName = group.timeOff ? 'planner.time_off'|trans : group.customerName %}
                                                 <div class="d-flex justify-content-between align-items-center planner-group-label" title="{{ groupName }}{% if group.projectName %} / {{ group.projectName }}{% endif %}">
@@ -1180,6 +1180,11 @@
                 } else {
                     begin = addDays(m.begin, delta);
                     end = addDays(m.end, delta);
+                }
+                // a reservation row that offers nothing (archived, or reserved time you may not plan) takes no planning
+                // from other rows: without its reservation the move would only change the dates and stay what it was
+                if (m.handle === null && row !== m.row && row.hasAttribute('data-planner-no-drop')) {
+                    return null;
                 }
                 return {begin: begin, end: end, row: m.handle === null ? row : m.row};
             }

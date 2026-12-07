@@ -1478,7 +1478,7 @@ class WeeklyPlannerControllerTest extends TestCase
      * @param array<string, string> $query
      * @param callable(PlannedActivity): void $assertions
      */
-    private function runCreateActivity(array $query, bool $accessGranted, ?PlannedActivityRepository $repo, callable $assertions, ?ReservationRepository $reservations = null): void
+    private function runCreateActivity(array $query, bool $accessGranted, ?PlannedActivityRepository $repo, callable $assertions, ?ReservationRepository $reservations = null, bool $planReservations = true): void
     {
         $user = new User();
         $ref = new \ReflectionProperty(User::class, 'id');
@@ -1489,7 +1489,11 @@ class WeeklyPlannerControllerTest extends TestCase
         $controller = new WeeklyPlannerController($repo, $this->createMock(WeeklyPlannerService::class), $this->createMock(UserRepository::class), $this->createMock(PlannerUserProvider::class), $reservations ?? $this->createStub(ReservationRepository::class));
 
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
-        $authChecker->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => $attribute !== 'access' || $accessGranted);
+        $authChecker->method('isGranted')->willReturnCallback(static fn (string $attribute): bool => match ($attribute) {
+            'access' => $accessGranted,
+            'plan_reservations_planner' => $planReservations,
+            default => true,
+        });
         $tokenStorage = $this->createMock(TokenStorageInterface::class);
         $tokenStorage->method('getToken')->willReturn(new UsernamePasswordToken($user, 'main', $user->getRoles()));
         $router = $this->createMock(RouterInterface::class);
@@ -2066,6 +2070,18 @@ class WeeklyPlannerControllerTest extends TestCase
         $this->runCreateActivity(['date' => '2026-10-19', 'reservation' => '4'], true, null, function (PlannedActivity $activity): void {
             $this->assertNull($activity->getReservation());
         }, $reservations);
+    }
+
+    public function testCreateActivityIgnoresTheReservationWithoutPermissionToPlanIt(): void
+    {
+        $buffer = (new Reservation())->setName('Agency buffer');
+        $reservations = $this->createReservations([3 => $buffer]);
+
+        // a hand-made link to a reservation row opens an ordinary planning, which the voter then judges as such
+        $this->runCreateActivity(['date' => '2026-10-19', 'reservation' => '3'], true, null, function (PlannedActivity $activity): void {
+            $this->assertNull($activity->getReservation());
+            $this->assertFalse($activity->isTimeOff());
+        }, $reservations, false);
     }
 
     public function testDropOnAReservationRowAndBackOnAProjectRow(): void

@@ -49,6 +49,7 @@ class PlannerExtension extends AbstractPluginExtension implements PrependExtensi
                         'edit_planner',
                         'delete_planner',
                         'calendar_feed_planner',
+                        'plan_reservations_planner',
                     ],
                     'ROLE_TEAMLEAD' => [
                         'view_planner',
@@ -58,6 +59,7 @@ class PlannerExtension extends AbstractPluginExtension implements PrependExtensi
                         'calendar_feed_planner',
                         'view_other_planner',
                         'edit_other_planner',
+                        'plan_reservations_planner',
                     ],
                     'ROLE_ADMIN' => [
                         'view_planner',
