@@ -81,7 +81,8 @@ class IndexTemplateTest extends TestCase
         $this->assertStringNotContainsString('modal-ajax-form', $readOnly[0]->getAttribute('class'));
         $this->assertStringContainsString('planner-readonly', $readOnly[0]->getAttribute('class'));
         $this->assertFalse($readOnly[0]->hasAttribute('data-planner-move-url'));
-        $this->assertStringContainsString('Note of user 2', $readOnly[0]->getAttribute('title'));
+        $this->assertStringContainsString('Note of user 2', $readOnly[0]->getAttribute('data-planner-note'));
+        $this->assertStringContainsString('Note of user 2', $readOnly[0]->getAttribute('aria-label'));
         $handles = $xpath->query('.//*[@data-planner-handle]', $readOnly[0]);
         $this->assertNotFalse($handles);
         $this->assertSame(0, $handles->length);
