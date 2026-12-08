@@ -197,7 +197,8 @@ var/plugins/PlannerBundle/
 | `create_planner` | Create planned activities for self | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `edit_planner` | Edit own planned activities | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `delete_planner` | Delete own planned activities | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
-| `view_other_planner` | View other team members in the planner grid | `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
+| `view_other_planner` | View the members of the teams you lead in the planner grid | `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
+| `view_all_planner` | View everyone's plans, read-only (provider and `VIEW` vote only; rows you cannot plan for offer no new planning, bars you cannot edit are no links). Deliberately shows customer and project names without an `access` check, notes, contract hours and time off: documented in the README, keep it that way unless the permission's purpose changes | `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `edit_other_planner` | Create, edit, and delete activities for others | `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 | `plan_reservations_planner` | Plan reserved time; without it the voter refuses create, edit and delete on planning with a reservation, the form leaves out the reservation field and reservation rows offer nothing. Granted wherever `create_planner` is, so updating changes nothing; restricting it is the admin's choice | `ROLE_USER`, `ROLE_TEAMLEAD`, `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` |
 
